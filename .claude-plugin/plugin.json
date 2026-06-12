@@ -1,0 +1,6 @@
+{
+  "name": "grocery-prices-agent",
+  "version": "0.1.0",
+  "description": "Scan your grocery list, compare item prices across supermarkets, and write a where-to-buy suggestion back to the list.",
+  "author": { "name": "Max Manzini" }
+}

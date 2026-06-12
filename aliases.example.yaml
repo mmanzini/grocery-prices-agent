@@ -1,0 +1,32 @@
+# Alias table: list item (lowercase) -> shop catalogue search query.
+# Copy to aliases.yaml and make it yours. This is where accuracy comes
+# from — the /grocery-prices skill also appends entries here over time.
+#
+# Three kinds of mapping:
+
+# 1. Translation (your list language -> Dutch catalogue terms)
+milk: halfvolle melk
+whole milk: volle melk
+eggs: eieren
+bananas: bananen
+bread: brood
+tomatoes: tomaten
+coffee: koffie
+sugar: suiker
+butter: roomboter
+cheese: kaas
+chicken: kipfilet
+rice: rijst
+cookies: koekjes
+ham: gekookte ham
+
+# 2. Brand or colloquial name -> generic catalogue term
+scottex: keukenpapier
+philadelphia: philadelphia roomkaas
+
+# 3. One vague item -> the concrete products you actually buy.
+#    A list value expands the item into several products, each priced
+#    on its own line.
+chocolate cereal:
+  - kellogg's coco pops
+  - kellogg's honey loops

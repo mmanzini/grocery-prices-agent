@@ -1,0 +1,12 @@
+# Example basket — one item per line.
+# '2x' prefix = quantity, pack hints like '1L' / '500g' bias matching.
+2x melk 1L
+brood
+eieren 10 stuks
+banaan
+kaas 500g
+tomaten
+pasta
+kip filet
+yoghurt
+koffie

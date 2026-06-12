@@ -1,0 +1,35 @@
+# Copy to config.yaml and adjust. config.yaml is gitignored.
+
+# Shops to compare. Remove/add freely; keys must exist in
+# src/grocery_agent/shops/__init__.py REGISTRY.
+# Available: ah, dekamarkt, jumbo, aldi
+# (aldi is disabled by default: its API currently returns an empty
+#  catalogue — see README.)
+shops: [ah, dekamarkt, jumbo]
+
+# Where the grocery list lives.
+source:
+  type: textfile            # todoist | textfile
+  todoist:
+    project: "Grocery list" # Todoist project name (case-insensitive)
+    token_env: TODOIST_API_TOKEN
+  textfile:
+    path: basket.txt        # one item per line, '#' for comments, '2x' prefix for quantity
+
+# Informational: the language your list is written in vs the shops'
+# catalogue language. The aliases file does the actual mapping.
+language: { list: en, shops: nl }
+
+# Items matching these regexes (case-insensitive) are skipped from the
+# price scan and annotated with the reason instead.
+exclusions:
+  - match: "ibuprofen|paracetamol|aspirin"
+    reason: "pharmacy item"
+  - match: "^stuff for the party$"
+    reason: "too vague"
+
+# Maps list items to shop-catalogue search queries (brands, translations,
+# multi-product expansions). Copy aliases.example.yaml -> aliases.yaml.
+aliases_file: aliases.yaml
+
+cache_ttl_hours: 6
