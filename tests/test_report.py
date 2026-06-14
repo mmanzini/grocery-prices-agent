@@ -1,8 +1,14 @@
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 from grocery_agent.models import Item, LineResult, Product, RunResult
-from grocery_agent.report import item_note, merge_description, skip_note, summary_text
+from grocery_agent.report import (
+    improvement_candidates,
+    item_note,
+    merge_description,
+    skip_note,
+    summary_text,
+)
 
 TODAY = date(2026, 6, 12)
 
@@ -24,6 +30,12 @@ def test_item_note_cheapest_first():
     assert note.startswith("🏷 Jumbo €1.36")
     assert "Deka —" in note
     assert "2026-06-12" in note
+
+
+def test_item_note_datetime_includes_hour():
+    line = _line("bananen", {"ah": "4.99"})
+    note = item_note(line, ["ah"], datetime(2026, 6, 12, 18, 9))
+    assert note.endswith("| 2026-06-12 18:09")
 
 
 def test_skip_note():
@@ -53,6 +65,30 @@ def test_summary_uses_common_totals():
     text = summary_text(result, TODAY)
     assert text.startswith("🛒 Cheapest: Jumbo €1.00")
     assert "on 1 comparable items" in text
+
+
+def test_improvement_candidates():
+    def line(raw, aliased, price):
+        return LineResult(
+            item=Item(raw=raw, query=raw, aliased=aliased),
+            matches={"ah": _prod("ah", price) if price else None},
+        )
+
+    result = RunResult(
+        shops=["ah"],
+        lines=[
+            line("ok item", True, "1.00"),        # aliased + matched: no candidate
+            line("unaliased hit", False, "1.00"), # alias suggestion
+            line("unaliased miss", False, None),  # alias_or_exclusion
+            line("bad alias", True, None),        # alias_fix
+        ],
+    )
+    kinds = {c["raw"]: c["kind"] for c in improvement_candidates(result)}
+    assert kinds == {
+        "unaliased hit": "alias",
+        "unaliased miss": "alias_or_exclusion",
+        "bad alias": "alias_fix",
+    }
 
 
 def test_summary_no_prices():

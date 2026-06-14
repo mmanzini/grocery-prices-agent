@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from datetime import date
+from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 
@@ -74,6 +74,13 @@ def _print_table(result: RunResult) -> None:
         for item in result.skipped:
             print(f"  {item.raw!r}  ({item.skip_reason})")
 
+    candidates = report.improvement_candidates(result)
+    if candidates:
+        print()
+        print("Improve (alias/exclusion candidates):")
+        for c in candidates:
+            print(f"  {c['raw']!r}  [{c['kind']}]  {c['reason']}")
+
     print()
     print("Matches:")
     for line in result.lines:
@@ -114,6 +121,7 @@ def _emit(result: RunResult, as_json: bool) -> None:
         payload["common_lines"] = n_common
         payload["coverage"] = result.coverage()
         payload["cheapest"] = result.cheapest()
+        payload["improvement_candidates"] = report.improvement_candidates(result)
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
         _print_table(result)
@@ -142,7 +150,7 @@ def run(
     """Compare prices AND write suggestions back to the list."""
     cfg = load_config(config)
     result, source = _run_pipeline(cfg, limit, no_cache)
-    today = date.today()
+    now = datetime.now()
     # One list item can expand into several lines (multi-product alias);
     # group them so each source item gets a single note with one 🏷 line
     # per product.
@@ -151,11 +159,11 @@ def run(
         key = line.item.source_id or line.item.raw
         grouped.setdefault(key, []).append(line)
     for lines in grouped.values():
-        note = "\n".join(report.item_note(ln, result.shops, today) for ln in lines)
+        note = "\n".join(report.item_note(ln, result.shops, now) for ln in lines)
         source.write_item_note(lines[0].item, note)
     for item in result.skipped:
-        source.write_item_note(item, report.skip_note(item, today))
-    source.write_summary(report.summary_text(result, today))
+        source.write_item_note(item, report.skip_note(item, now))
+    source.write_summary(report.summary_text(result, now))
     _emit(result, as_json)
     if not as_json:
         print()

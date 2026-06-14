@@ -35,6 +35,7 @@ def normalize(items: list[Item], cfg: Config) -> list[Item]:
         # sharing the original raw text and source_id for write-back.
         for target in targets:
             expanded = updated.model_copy()
+            expanded.aliased = True
             size, unit = parse_pack(target)
             expanded.query = target
             if size is not None:

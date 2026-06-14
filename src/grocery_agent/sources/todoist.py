@@ -88,6 +88,9 @@ class TodoistSource:
         r.raise_for_status()
 
     def write_summary(self, text: str) -> None:
+        # Summary task disabled for now (2026-06-12) — re-enable by removing
+        # this return. The find-or-create logic below stays intact.
+        return
         existing = next(
             (
                 t

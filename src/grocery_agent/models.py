@@ -36,6 +36,7 @@ class Item(BaseModel):
     hint_unit_size: Decimal | None = None
     source_id: str | None = None
     skip_reason: str | None = None
+    aliased: bool = False
 
 
 class LineResult(BaseModel):

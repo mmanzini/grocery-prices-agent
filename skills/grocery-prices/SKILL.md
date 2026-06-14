@@ -52,9 +52,26 @@ there with `.venv/bin/grocery-prices-agent` (create the venv with
    updates each list item's note (only the agent's own 🏷/⏭ marker
    lines are replaced; user text is preserved) and the 🛒 summary entry.
 
-6. **Report.** Show the user a compact table: item, per-shop price,
+6. **Suggest improvements.** Read `improvement_candidates` from the run's
+   JSON output (also printed as the "Improve:" block in table mode) and
+   turn each into a concrete proposal:
+   - `alias` / `alias_or_exclusion` → propose the exact `aliases.yaml`
+     line(s) (translated, generic catalogue term; list form for
+     multi-product items). Apply alias additions directly per step 2.
+   - `alias_fix` → propose a reworded search term; verify it first with
+     `lookup "<term>" --json` before changing the alias.
+   - Items that look like things the user never buys at a supermarket,
+     or recurring too-vague entries → propose an `exclusions` entry for
+     config.yaml with a one-line reason. **Propose only — never edit
+     config.yaml without the user's OK.**
+   Also scan this run's matches for systematic misses (same product
+   matched badly across runs) and propose alias refinements for those.
+
+7. **Report.** Show the user a compact table: item, per-shop price,
    cheapest shop highlighted, plus the basket summary line, the list of
-   skipped items with reasons, and any aliases added in step 2.
+   skipped items with reasons, aliases added in step 2, and end with a
+   short **"Suggested improvements"** section listing the proposals from
+   step 6 (or "none" if the tables already cover everything).
 
 ## Notes
 
